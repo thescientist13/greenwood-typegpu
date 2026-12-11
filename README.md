@@ -9,5 +9,3 @@ A demonstration repo with examples of using [**Greenwood**](https://greenwoodjs.
 1. Run `npm ci`
 
 To start the dev server, run `npm run dev`.
-
-> TODO: browser support

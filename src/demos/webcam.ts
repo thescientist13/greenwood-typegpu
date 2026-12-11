@@ -1,5 +1,3 @@
-'use gpu'
-
 import tgpu, { type TgpuBindGroup } from 'typegpu';
 import * as d from 'typegpu/data';
 import * as std from 'typegpu/std';
@@ -18,7 +16,7 @@ const glyphSize = root.createUniform(d.u32, 8);
 const uvTransformBuffer = root
   .createUniform(d.mat2x2f, d.mat2x2f.identity());
 
-const shaderSampler = root['~unstable'].createSampler({
+const shaderSampler = root.createSampler({
   magFilter: 'linear',
   minFilter: 'linear',
 });
@@ -34,6 +32,8 @@ const displayModes = {
  * https://www.shadertoy.com/view/lssGDj
  */
 const characterFn = tgpu.fn([d.u32, d.vec2f], d.f32)((n, p) => {
+  'use gpu';
+
   // Transform texture coordinates to character bitmap coordinates (5x5 grid)
   const pos = std.floor(p.mul(d.vec2f(-4, 4)).add(2.5));
 
@@ -45,17 +45,19 @@ const characterFn = tgpu.fn([d.u32, d.vec2f], d.f32)((n, p) => {
   // Convert 2D bitmap position to 1D bit index (row-major order)
   const a = d.u32(pos.x + 5 * pos.y);
   // Extract the bit at position 'a' from the character bitmap 'n'
-  return d.f32((n >> a) & 1);
+  return d.f32((n >>> a) & 1);
 });
 
 /**
  * Adapted from the original Shadertoy implementation by movAX13h:
  * https://www.shadertoy.com/view/lssGDj
  */
-const fragmentFn = tgpu['~unstable'].fragmentFn({
+const fragmentFn = tgpu.fragmentFn({
   in: { uv: d.vec2f },
   out: d.vec4f,
 })((input) => {
+  'use gpu';
+
   const uv2 = std.mul(uvTransformBuffer.$, input.uv.sub(0.5)).add(0.5);
   const textureSize = d.vec2f(std.textureDimensions(layout.$.externalTexture));
   const pix = uv2.mul(textureSize);
@@ -166,10 +168,11 @@ context.configure({
   alphaMode: 'premultiplied',
 });
 
-const pipeline = root['~unstable']
-  .withVertex(fullScreenTriangle, {})
-  .withFragment(fragmentFn, { format: presentationFormat })
-  .createPipeline();
+const pipeline = root.createRenderPipeline({
+  vertex: fullScreenTriangle,
+  fragment: fragmentFn,
+  targets: { format: presentationFormat },
+});
 
 if (navigator.mediaDevices.getUserMedia) {
   video.srcObject = await navigator.mediaDevices.getUserMedia({
@@ -238,12 +241,8 @@ function processVideoFrame(
 }
 
 function updateVideoDisplay(frameWidth: number, frameHeight: number) {
-  const aspectRatio = frameWidth / frameHeight;
-  if (canvas.parentElement) {
-    canvas.parentElement.style.aspectRatio = `${aspectRatio}`;
-    canvas.parentElement.style.height =
-      `min(100cqh, calc(100cqw/(${aspectRatio})))`;
-  }
+  canvas.width = frameWidth;
+  canvas.height = frameHeight;
 }
 
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
