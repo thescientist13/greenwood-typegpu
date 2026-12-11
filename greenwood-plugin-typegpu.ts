@@ -1,46 +1,56 @@
 import type { ResourcePlugin } from "@greenwood/cli";
+import {
+  getPackageRoot,
+  isPackageResourcePath,
+  resolveResourceUrl,
+} from "@greenwood/cli/src/lib/node-modules-utils.js";
 import typegpu from "unplugin-typegpu";
 
 // use the same transform as TypeGPU's Node hooks for browser-served code
 // https://docs.swmansion.com/TypeGPU/tooling/unplugin-typegpu/
-const plugins = typegpu.raw({}, { framework: 'unloader', versions: {} });
-const { transform } = Array.isArray(plugins) ? plugins[0] : plugins;
-const transformShader = typeof transform === 'function' ? transform : transform?.handler;
+// Narrow Unplugin's general types to the shape returned by unplugin-typegpu.
+const { transform } = typegpu.raw({}, { framework: 'unloader', versions: {} }) as {
+  transform: {
+    handler(this: { warn: (message: string) => void }, code: string, id: string):
+      { code: string } | undefined;
+  };
+};
 
-if (!transformShader) {
-  throw new Error('TypeGPU did not provide a shader transform');
-}
+const typegpuEnvUrl = new URL('./shared/env.js', getPackageRoot('typegpu', import.meta.url));
 
 class TypeGpuTransformResource {
   async shouldIntercept(url: URL, request: Request, response: Response) {
-    return /\.[cm]?[jt]s$/.test(url.pathname)
-      && !url.pathname.includes('/node_modules/')
-      && response.headers.get('Content-Type')?.includes('javascript') === true;
+    return response.headers.get('Content-Type')?.includes('javascript') === true
+      && /\bfrom\s*['"]typegpu(?:\/[^'"]*)?['"]|['"]use gpu['"]/.test(await response.clone().text());
   }
 
   async intercept(url: URL, request: Request, response: Response) {
-    // Greenwood has stripped TypeScript by this point. Compile shader metadata
-    // before its JavaScript processing and production bundling.
+    // Greenwood has already done type stripping at this point, so here we compile shader metadata
     const body = await response.text();
-    const result = await transformShader.call({ warn: console.warn }, body, url.pathname);
+    const result = await transform.handler.call({ warn: console.warn }, body, url.pathname);
 
-    return new Response(typeof result === 'string' ? result : result?.code ?? body, {
+    return new Response(result?.code ?? body, {
       headers: { 'Content-Type': 'text/javascript' },
     });
   }
 }
 
-// TypeGPU ships CJS to the browser
+// TypeGPU references Node's process.env in its browser modules.
 // https://app.unpkg.com/typegpu@0.12.12/files/shared/env.js
 class ProcessEnvReplaceResource {
   async shouldIntercept(url: URL) {
-    return url.pathname.endsWith('env.js');
+    if (!url.pathname.endsWith('/shared/env.js')
+      || (url.protocol !== 'file:' && !isPackageResourcePath(url.pathname))) {
+      return false;
+    }
+
+    return resolveResourceUrl(url.href, import.meta.url).pathname === typegpuEnvUrl.pathname;
   }
 
   async intercept(url: URL, request: Request, response: Response) {
     const body = await response.text();
     const env = process.env.__GWD_COMMAND__ === 'develop' ? 'development' : 'production';
-    const contents = body.replace(/process.env.NODE_ENV/g, `"${env}"`);
+    const contents = body.replace(/\bprocess\.env\.NODE_ENV\b/g, `"${env}"`);
 
     return new Response(contents, {
       headers: new Headers({
