@@ -6,15 +6,17 @@ import {
 } from "@greenwood/cli/src/lib/node-modules-utils.js";
 import typegpu from "unplugin-typegpu";
 
-// use the same transform as TypeGPU's Node hooks for browser-served code
-// https://docs.swmansion.com/TypeGPU/tooling/unplugin-typegpu/
-// Narrow Unplugin's general types to the shape returned by unplugin-typegpu.
-const { transform } = typegpu.raw({}, { framework: 'unloader', versions: {} }) as {
+// TypeGPU exposes general Unplugin types rather than its concrete transform shape.
+type TypeGpuCompilerHooks = {
   transform: {
     handler(this: { warn: (message: string) => void }, code: string, id: string):
       { code: string } | undefined;
   };
 };
+
+// use the same transform as TypeGPU's Node hooks for browser-served code
+// https://docs.swmansion.com/TypeGPU/tooling/unplugin-typegpu/
+const { transform } = typegpu.raw({}, { framework: 'unloader', versions: {} }) as TypeGpuCompilerHooks;
 
 const typegpuEnvUrl = new URL('./shared/env.js', getPackageRoot('typegpu', import.meta.url));
 
