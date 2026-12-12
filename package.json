@@ -3,13 +3,15 @@
   "version": "0.1.0",
   "type": "module",
   "description": "A demonstration of using TypeGPU with Greenwood",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "greenwood develop",
     "start": "greenwood develop",
     "build": "greenwood build",
     "serve": "greenwood serve",
-    "check": "tsc",
-    "postinstall": "patch-package"
+    "check": "tsc"
   },
   "dependencies": {
     "@typegpu/noise": "^0.12.1",
@@ -17,10 +19,9 @@
     "typegpu": "^0.12.12"
   },
   "devDependencies": {
-    "@greenwood/cli": "~0.35.0-alpha.5",
+    "@greenwood/cli": "~0.35.0-alpha.6",
     "@types/node": "^24.4.0",
     "@webgpu/types": "^0.1.67",
-    "patch-package": "^8.0.1",
     "typescript": "npm:tsover@^5.9.13",
     "unplugin-typegpu": "^0.12.9"
   }
