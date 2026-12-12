@@ -2,6 +2,7 @@
   "name": "greenwood-typegpu",
   "version": "0.1.0",
   "type": "module",
+  "description": "A demonstration of using TypeGPU with Greenwood",
   "scripts": {
     "dev": "greenwood develop",
     "start": "greenwood develop",
@@ -11,6 +12,8 @@
     "postinstall": "patch-package"
   },
   "dependencies": {
+    "@typegpu/noise": "^0.12.1",
+    "@typegpu/sdf": "^0.12.2",
     "typegpu": "^0.12.12"
   },
   "devDependencies": {
@@ -18,7 +21,7 @@
     "@types/node": "^24.4.0",
     "@webgpu/types": "^0.1.67",
     "patch-package": "^8.0.1",
-    "typescript": "^5.8.0",
+    "typescript": "npm:tsover@^5.9.13",
     "unplugin-typegpu": "^0.12.9"
   }
 }

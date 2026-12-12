@@ -1,21 +1,74 @@
 <html>
   <head>
-    <script type="module" src="../../demos/webcam.ts"></script>
+    <script type="module">
+      import { controls, onCleanup } from "../../demos/webcam.ts";
+
+      const panel = document.querySelector('.demo-controls');
+      // The docs host creates these controls; wire up the exported controls here.
+      for (const [name, control] of Object.entries(controls)) {
+        if (name === 'Test Resolution') continue;
+        if ('onButtonClick' in control) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = name;
+          button.addEventListener('click', control.onButtonClick);
+          panel.append(button);
+          continue;
+        }
+        const label = document.createElement('label');
+        label.append(document.createTextNode(name + ' '));
+        const input = document.createElement('options' in control ? 'select' : 'input');
+        let update;
+        if ('options' in control) {
+          for (const value of control.options) input.add(new Option(String(value), String(value)));
+          input.value = String(control.initial);
+          update = () => control.onSelectChange(input.value);
+        } else if ('onToggleChange' in control) {
+          input.type = 'checkbox';
+          input.checked = control.initial;
+          update = () => control.onToggleChange(input.checked);
+        } else {
+          input.type = 'range';
+          input.min = String(control.min ?? 0);
+          input.max = String(control.max ?? 1);
+          input.step = String(control.step ?? 0.01);
+          input.value = String(control.initial);
+          update = () => control.onSliderChange(Number(input.value));
+        }
+        input.addEventListener('input', update);
+        label.append(input);
+        panel.append(label);
+        update();
+      }
+      window.addEventListener('pagehide', onCleanup, { once: true });
+    </script>
+    <link rel="stylesheet" href="../../demos/demo.css" />
     <style>
-      canvas {
-        display: block;
-        width: min(100%, 1280px);
-        height: auto;
-        max-height: calc(100dvh - 8rem);
-        margin: 0 auto;
-        object-fit: contain;
+      .webcam-stage {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #101426;
       }
 
-      video {
+      .webcam-stage canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 70dvh;
+        margin: 0 auto;
+        object-fit: contain;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .webcam-stage video {
         position: absolute;
         bottom: 10px;
         right: 10px;
         width: 25%;
+        max-width: 240px;
+        min-width: 100px;
         border-radius: 16px;
         background-image: linear-gradient(
           to right,
@@ -23,7 +76,7 @@
           var(--color-gradient-blue, #1d72f0)
         );
         background-origin: border-box;
-        padding: 0.5rem;
+        padding: 0.25rem;
         object-fit: cover;
       }
 
@@ -32,17 +85,24 @@
         position: absolute;
         display: grid;
         place-items: center;
-        background-color: var(--color-tameplum-50, white);
+        background-color: #101426;
+        color: #fff;
         z-index: 4;
       }
     </style>
   </head>
   <body>
-    <div class="spinner-background">
-      <div class="spinner">Loading...</div>
-    </div>
-
-    <canvas></canvas>
-    <video autoplay playsinline></video>
+    <section class="gpu-demo" aria-labelledby="demo-title">
+      <h2 id="demo-title">Webcam</h2>
+      <p>Your camera, rendered one character at a time. Allow camera access to get started.</p>
+      <div class="demo-controls"></div>
+      <div class="webcam-stage">
+        <div class="spinner-background" role="status">
+          <div class="spinner">Starting your camera…</div>
+        </div>
+        <canvas width="1280" height="720" aria-label="ASCII rendering of the webcam feed"></canvas>
+        <video autoplay playsinline aria-label="Original webcam preview"></video>
+      </div>
+    </section>
   </body>
 </html>
