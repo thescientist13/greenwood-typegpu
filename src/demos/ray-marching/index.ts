@@ -1,7 +1,7 @@
 // TypeGPU demo: https://docs.swmansion.com/TypeGPU/examples/#example=rendering--ray-marching
 import { tgpu, common } from 'typegpu';
 
-import { setupScene } from './ray-marching/scene.ts';
+import { setupScene } from './scene.ts';
 
 const root = await tgpu.init();
 const canvas = document.querySelector('canvas') as HTMLCanvasElement;

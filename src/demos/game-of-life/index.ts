@@ -2,12 +2,12 @@
 import { randf } from '@typegpu/noise';
 import { tgpu, common, d, std } from 'typegpu';
 import type { SampledFlag, StorageFlag, TgpuBindGroup, TgpuComputeFn, TgpuTexture } from 'typegpu';
-import { computeLayout, displayLayout, gameSizeAccessor, TILE_SIZE } from './game-of-life/shaders/common.ts';
-import { tiledCompute } from './game-of-life/shaders/tiled-compute.ts';
-import { naiveCompute } from './game-of-life/shaders/naive-compute.ts';
-import { bitpackedCompute } from './game-of-life/shaders/bitpacked-compute.ts';
+import { computeLayout, displayLayout, gameSizeAccessor, TILE_SIZE } from './shaders/common.ts';
+import { tiledCompute } from './shaders/tiled-compute.ts';
+import { naiveCompute } from './shaders/naive-compute.ts';
+import { bitpackedCompute } from './shaders/bitpacked-compute.ts';
 import { sdLine, sdRoundedBox2d } from '@typegpu/sdf';
-import { setupInput } from './game-of-life/input.ts';
+import { setupInput } from './input.ts';
 
 const root = await tgpu.init();
 const canvas = document.querySelector('canvas') as HTMLCanvasElement;

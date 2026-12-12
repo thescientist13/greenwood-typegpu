@@ -2,7 +2,7 @@
   <head>
     <title>Game of Life | Greenwood + TypeGPU</title>
     <script type="module">
-      import { controls, onCleanup } from "../../demos/game-of-life.ts";
+      import { controls, onCleanup } from "../../demos/game-of-life/index.ts";
 
       const panel = document.querySelector('.demo-controls');
       // The docs host creates these controls; wire up the exported controls here.
@@ -43,7 +43,7 @@
       }
       window.addEventListener('pagehide', onCleanup, { once: true });
     </script>
-    <link rel="stylesheet" href="../../demos/demo.css" />
+    <link rel="stylesheet" href="../../styles/demo.css" />
   </head>
   <body>
     <section class="gpu-demo" aria-labelledby="demo-title">

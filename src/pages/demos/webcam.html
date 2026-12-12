@@ -1,7 +1,7 @@
 <html>
   <head>
     <script type="module">
-      import { controls, onCleanup } from "../../demos/webcam.ts";
+      import { controls, onCleanup } from "../../demos/webcam/index.ts";
 
       const panel = document.querySelector('.demo-controls');
       // The docs host creates these controls; wire up the exported controls here.
@@ -42,54 +42,8 @@
       }
       window.addEventListener('pagehide', onCleanup, { once: true });
     </script>
-    <link rel="stylesheet" href="../../demos/demo.css" />
-    <style>
-      .webcam-stage {
-        position: relative;
-        overflow: hidden;
-        border-radius: 12px;
-        background: #101426;
-      }
+    <link rel="stylesheet" href="../../styles/demo.css" />
 
-      .webcam-stage canvas {
-        display: block;
-        width: 100%;
-        height: auto;
-        max-height: 70dvh;
-        margin: 0 auto;
-        object-fit: contain;
-        border: 0;
-        box-shadow: none;
-      }
-
-      .webcam-stage video {
-        position: absolute;
-        bottom: 10px;
-        right: 10px;
-        width: 25%;
-        max-width: 240px;
-        min-width: 100px;
-        border-radius: 16px;
-        background-image: linear-gradient(
-          to right,
-          var(--color-gradient-purple, #c464ff),
-          var(--color-gradient-blue, #1d72f0)
-        );
-        background-origin: border-box;
-        padding: 0.25rem;
-        object-fit: cover;
-      }
-
-      .spinner-background {
-        inset: 0;
-        position: absolute;
-        display: grid;
-        place-items: center;
-        background-color: #101426;
-        color: #fff;
-        z-index: 4;
-      }
-    </style>
   </head>
   <body>
     <section class="gpu-demo" aria-labelledby="demo-title">
