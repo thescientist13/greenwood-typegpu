@@ -19,7 +19,7 @@
     "typegpu": "^0.12.12"
   },
   "devDependencies": {
-    "@greenwood/cli": "~0.35.0-alpha.6",
+    "@greenwood/cli": "~0.35.0",
     "@types/node": "^24.4.0",
     "@webgpu/types": "^0.1.67",
     "typescript": "npm:tsover@^5.9.13",
