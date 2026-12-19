@@ -1,0 +1,114 @@
+.gpu-demo {
+  max-width: 1100px;
+  padding: 0 1.25rem 2rem;
+  margin: 0 auto;
+}
+
+.gpu-demo h2 { margin: 0.5rem 0; font-size: clamp(1.6rem, 4vw, 2rem); }
+.gpu-demo p { line-height: 1.6; }
+.gpu-demo canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #101426;
+  border-radius: 12px;
+  border: 1px solid #222b43;
+  box-shadow: 0 12px 32px #20283e15;
+}
+
+.gpu-demo canvas.demo-square {
+  width: min(100%, 720px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  object-fit: contain;
+  touch-action: none;
+}
+
+.demo-controls {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  font-size: 0.875rem;
+}
+
+.demo-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.demo-controls input { accent-color: #5259ee; max-width: 100%; }
+.demo-controls select {
+  font: inherit;
+  color: var(--color-ink);
+  background: #f7f8fd;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.25rem;
+}
+.demo-controls button {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-ink);
+  background: #f7f8fd;
+  font-weight: 600;
+}
+.demo-controls button:hover:not(:disabled) { border-color: var(--color-highlight); background: var(--color-soft); }
+.demo-controls button[aria-pressed="true"] {
+  background: linear-gradient(115deg, #5259ee, #1e2fb6);
+  border-color: #5259ee;
+  color: #fff;
+}
+.demo-controls button:disabled { opacity: 0.45; cursor: default; }
+.demo-controls output { font-variant-numeric: tabular-nums; color: var(--color-accent); }
+.demo-source { font-size: 0.875rem; }
+
+/* Webcam stage and preview */
+.webcam-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #101426;
+}
+
+.webcam-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70dvh;
+  margin: 0 auto;
+  object-fit: contain;
+  border: 0;
+  box-shadow: none;
+}
+
+.webcam-stage video {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 25%;
+  max-width: 240px;
+  min-width: 100px;
+  border-radius: 16px;
+  background-image: linear-gradient(
+    to right,
+    var(--color-gradient-purple, #c464ff),
+    var(--color-gradient-blue, #1d72f0)
+  );
+  background-origin: border-box;
+  padding: 0.25rem;
+  object-fit: cover;
+}
+
+.webcam-stage .spinner-background {
+  inset: 0;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background-color: #101426;
+  color: #fff;
+  z-index: 4;
+}

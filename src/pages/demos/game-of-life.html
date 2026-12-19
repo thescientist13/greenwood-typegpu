@@ -1,0 +1,57 @@
+<html>
+  <head>
+    <title>Game of Life | Greenwood + TypeGPU</title>
+    <script type="module">
+      import { controls, onCleanup } from "../../demos/game-of-life/index.ts";
+
+      const panel = document.querySelector('.demo-controls');
+      // The docs host creates these controls; wire up the exported controls here.
+      for (const [name, control] of Object.entries(controls)) {
+        if (name === 'Test Resolution') continue;
+        if ('onButtonClick' in control) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = name;
+          button.addEventListener('click', control.onButtonClick);
+          panel.append(button);
+          continue;
+        }
+        const label = document.createElement('label');
+        label.append(document.createTextNode(name + ' '));
+        const input = document.createElement('options' in control ? 'select' : 'input');
+        let update;
+        if ('options' in control) {
+          for (const value of control.options) input.add(new Option(String(value), String(value)));
+          input.value = String(control.initial);
+          update = () => control.onSelectChange(input.value);
+        } else if ('onToggleChange' in control) {
+          input.type = 'checkbox';
+          input.checked = control.initial;
+          update = () => control.onToggleChange(input.checked);
+        } else {
+          input.type = 'range';
+          input.min = String(control.min ?? 0);
+          input.max = String(control.max ?? 1);
+          input.step = String(control.step ?? 0.01);
+          input.value = String(control.initial);
+          update = () => control.onSliderChange(Number(input.value));
+        }
+        input.addEventListener('input', update);
+        label.append(input);
+        panel.append(label);
+        update();
+      }
+      window.addEventListener('pagehide', onCleanup, { once: true });
+    </script>
+    <link rel="stylesheet" href="../../styles/demo.css" />
+  </head>
+  <body>
+    <section class="gpu-demo" aria-labelledby="demo-title">
+      <h2 id="demo-title">Game of Life</h2>
+      <p>The original compute simulation. Draw on the canvas, scroll to zoom, and compare the tiled, naive, and bitpacked pipelines.</p>
+      <div class="demo-controls"></div>
+      <canvas class="demo-square" width="720" height="720" aria-label="Game of Life demo"></canvas>
+      <p class="demo-source">Source: <a href="https://docs.swmansion.com/TypeGPU/examples/#example=simulation--game-of-life">TypeGPU Game of Life example</a>.</p>
+    </section>
+  </body>
+</html>
